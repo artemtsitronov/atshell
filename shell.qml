@@ -2,6 +2,8 @@ import Quickshell
 import QtQuick
 
 ShellRoot {
+  SystemClock { id: clock; precision: SystemClock.Minutes }
+
   component Pill: Rectangle {
     width: parent.width
     radius: 14
@@ -76,8 +78,28 @@ ShellRoot {
         Pill {
           id: clockPill
           anchors { bottom: controlPill.top; bottomMargin: 6 }
-          height: 72
+          height: time.implicitHeight + 24
           radius: 6
+
+          PillContent {
+            Column {
+              id: time
+              anchors.centerIn: parent
+              spacing: -5
+
+              Text {
+                color: Theme.colors.fg
+                text: Qt.formatDateTime(clock.date, "HH")
+                font { family: Theme.fontFamily; pixelSize: 20; weight: Font.DemiBold }
+              }
+
+              Text {
+                color: Theme.colors.fg
+                text: Qt.formatDateTime(clock.date, "mm")
+                font { family: Theme.fontFamily; pixelSize: 20; weight: Font.DemiBold }
+              }
+            }
+          }
         }
 
         Pill {
