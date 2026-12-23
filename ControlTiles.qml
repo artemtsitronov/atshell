@@ -1,4 +1,7 @@
 import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Pipewire
 
 Item {
     id: ctl
@@ -12,12 +15,44 @@ Item {
     property int bat: 0
 
     readonly property bool wifiOn: Wifi.on
+    property real brightness: 0.5
+    property bool brightnessDragging: false
 
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property bool volumeMuted: sink?.audio?.muted ?? false
     readonly property bool bluetoothOn: Blue.on
     readonly property int pad: 8
     readonly property int gap: 8
     readonly property real half: (width - 2 * pad - gap) / 2
-    readonly property real togglesY: height - pad - 64
+    readonly property real brightnessY: height - pad - 72
+    readonly property real volumeY: brightnessY - gap - 72
+    readonly property real togglesY: volumeY - gap - 64
+
+    PwObjectTracker {
+        objects: [ctl.sink]
+    }
+
+    Process {
+        id: brightnessStatus
+        command: ["brightnessctl", "-m"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const fields = text.trim().split(",");
+                if (fields.length >= 4 && !ctl.brightnessDragging)
+                    ctl.brightness = parseInt(fields[3]) / 100;
+            }
+        }
+    }
+
+    Timer {
+        interval: 3000
+        repeat: true
+        running: ctl.open
+        triggeredOnStart: true
+        onTriggered: {
+            brightnessStatus.running = true;
+        }
+    }
 
     Tile {
         reveal: ctl.reveal
@@ -148,6 +183,108 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             onClicked: if (Blue.adapter) Blue.adapter.enabled = !Blue.on
+        }
+    }
+
+    Tile {
+        reveal: ctl.reveal
+        order: 10
+        x: ctl.pad
+        y: ctl.volumeY
+        width: ctl.width - 2 * ctl.pad
+        height: 72
+
+        Icon {
+            x: 16
+            anchors.verticalCenter: volumeLabel.verticalCenter
+            name: ctl.volumeMuted ? "volume_off" : (ctl.sink?.audio?.volume ?? 0) < 0.5 ? "volume_down" : "volume_up"
+        }
+
+        Text {
+            id: volumeLabel
+            x: 44
+            y: wifiLabels.y
+            text: ctl.volumeMuted ? "Volume (muted)" : "Volume"
+            color: Theme.colors.fg
+            font { family: Theme.fontFamily; pixelSize: 14; weight: Font.Bold }
+        }
+
+        Text {
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            anchors.baseline: volumeLabel.baseline
+            text: ctl.sink && ctl.sink.audio ? Math.round(ctl.sink.audio.volume * 100) + "%" : "--"
+            color: Theme.colors.outlineSoft
+            font { family: Theme.fontFamily; pixelSize: 12 }
+        }
+
+        Slide {
+            x: 16
+            y: wifiLabels.y + wifiLabels.height - height
+            width: parent.width - 32
+            value: ctl.sink && ctl.sink.audio ? ctl.sink.audio.volume : 0
+            onMoved: position => {
+                if (ctl.sink && ctl.sink.audio)
+                    ctl.sink.audio.volume = position;
+            }
+        }
+
+
+        MouseArea {
+            x: 16
+            y: 8
+            width: 160
+            height: 26
+            onClicked: {
+                if (ctl.sink && ctl.sink.audio)
+                    ctl.sink.audio.muted = !ctl.sink.audio.muted;
+            }
+        }
+    }
+
+    Tile {
+        reveal: ctl.reveal
+        order: 11
+        x: ctl.pad
+        y: ctl.brightnessY
+        width: ctl.width - 2 * ctl.pad
+        height: 72
+
+        Icon {
+            x: 16
+            anchors.verticalCenter: brightnessLabel.verticalCenter
+            name: "brightness_medium"
+        }
+
+        Text {
+            id: brightnessLabel
+            x: 44
+            y: wifiLabels.y
+            text: "Brightness"
+            color: Theme.colors.fg
+            font { family: Theme.fontFamily; pixelSize: 14; weight: Font.Bold }
+        }
+
+        Text {
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            anchors.baseline: brightnessLabel.baseline
+            text: Math.round(ctl.brightness * 100) + "%"
+            color: Theme.colors.outlineSoft
+            font { family: Theme.fontFamily; pixelSize: 12 }
+        }
+
+        Slide {
+            x: 16
+            y: wifiLabels.y + wifiLabels.height - height
+            width: parent.width - 32
+            value: ctl.brightness
+            onMoved: position => {
+                ctl.brightnessDragging = true;
+                ctl.brightness = position;
+                Quickshell.execDetached(["brightnessctl", "set", Math.max(1, Math.round(position * 100)) + "%"]);
+            }
+            onReleased: ctl.brightnessDragging = false
         }
     }
 }
