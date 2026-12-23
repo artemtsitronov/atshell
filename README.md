@@ -14,8 +14,8 @@ My desktop shell for Hyprland, made with [Quickshell](https://quickshell.org): a
 As your normal user:
 
 ```sh
-git clone https://github.com/artemtsitronov/dots
-cd dots
+git clone https://github.com/artemtsitronov/atshell
+cd atshell
 ./install.sh
 ```
 

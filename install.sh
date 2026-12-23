@@ -2,7 +2,7 @@
 # Installs atshell and everything it needs on Arch Linux, Fedora (44 or newer) and
 # Ubuntu (26.10 or newer) or Debian (when it has Hyprland 0.55), and what is based on them.
 #
-#   git clone https://github.com/artemtsitronov/dots && cd dots && ./install.sh
+#   git clone https://github.com/artemtsitronov/atshell && cd atshell && ./install.sh
 #
 # Safe to run again. A file of yours that has to change is copied to
 # <file>.before-atshell first, and Hyprland settings are only added to.
