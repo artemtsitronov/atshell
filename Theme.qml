@@ -4,6 +4,9 @@ import Quickshell.Io
 import QtQuick
 
 Singleton {
+  id: theme
+  property bool ready: false        // no fade for the first colours
+
   readonly property alias colors: adapter
   readonly property string fontFamily: "JetBrainsMono Nerd Font"
   readonly property string wallpaper: adapter.wallpaper ? "file://" + adapter.wallpaper : ""
@@ -12,6 +15,7 @@ Singleton {
     path: Qt.resolvedUrl("colors.json")
     watchChanges: true
     onFileChanged: reload()
+    onLoaded: Qt.callLater(() => theme.ready = true)
 
     JsonAdapter {
       id: adapter
@@ -35,6 +39,27 @@ Singleton {
       property color outline: "#938f99"
       property color outlineSoft: "#49454f"
       property color shadow: "#000000"
+
+      // a new palette fades in
+      Fade on bg { enabled: theme.ready }
+      Fade on bgLow { enabled: theme.ready }
+      Fade on bgMid { enabled: theme.ready }
+      Fade on bgHigh { enabled: theme.ready }
+      Fade on fg { enabled: theme.ready }
+      Fade on fgMuted { enabled: theme.ready }
+      Fade on primary { enabled: theme.ready }
+      Fade on primaryText { enabled: theme.ready }
+      Fade on primaryContainer { enabled: theme.ready }
+      Fade on primaryContainerText { enabled: theme.ready }
+      Fade on secondary { enabled: theme.ready }
+      Fade on secondaryText { enabled: theme.ready }
+      Fade on tertiary { enabled: theme.ready }
+      Fade on tertiaryText { enabled: theme.ready }
+      Fade on error { enabled: theme.ready }
+      Fade on errorText { enabled: theme.ready }
+      Fade on outline { enabled: theme.ready }
+      Fade on outlineSoft { enabled: theme.ready }
+      Fade on shadow { enabled: theme.ready }
     }
   }
 }
