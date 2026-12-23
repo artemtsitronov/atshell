@@ -16,6 +16,14 @@ ShellRoot {
   }
 
   Launcher {}
+  Osd {}
+
+  // bound to the key itself in ~/.config/hypr/custom/keybinds.lua
+  GlobalShortcut {
+    name: "capsLock"
+    description: "Show caps lock"
+    onPressed: Levels.readCaps()
+  }
 
   component Pill: Rectangle {
     width: parent.width
@@ -53,6 +61,7 @@ ShellRoot {
       screen: modelData
 
       property bool open: false
+      onOpenChanged: Tools.panelOpen = open
       readonly property int panelWidth: 372
       readonly property int notificationsWidth: 340   // 324 and 8 on both sides
 

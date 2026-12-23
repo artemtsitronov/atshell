@@ -13,6 +13,7 @@ Singleton {
     property bool night: false
     readonly property bool recording: recorder.running && recorder.file !== ""
     readonly property var profile: PowerProfiles.profile
+    property bool panelOpen: false  // the sliders are on screen already
     signal closePanel()             // the screen has to be clear for this one
     signal togglePanel()            // on the focused screenr
 

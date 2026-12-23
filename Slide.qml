@@ -5,6 +5,7 @@ Item {
 
     property real value: 0
     property real gap: 4            // space between filled and empty parts
+    property color track: Theme.colors.bg   // the empty part
     signal moved(real position)
     signal released
 
@@ -29,7 +30,7 @@ Item {
         width: Math.max(0, slide.width - x)
         height: parent.height
         radius: 4
-        color: Theme.colors.bg
+        color: slide.track
 
     }
 
