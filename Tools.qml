@@ -82,8 +82,8 @@ Singleton {
             + '[ -n "$img" ] && PATH="$HOME/.local/bin:$PATH" setwall "$img"', "sh", Theme.colors.wallpaper]);
     }
 
-    function lock() { closePanel(); sh("pidof hyprlock || hyprlock"); }
-    function sleep() { closePanel(); sh("pidof hyprlock || { hyprlock & sleep 1; }; systemctl suspend"); }
+    function lock() { closePanel(); Quickshell.execDetached([Quickshell.shellPath("lock.sh")]); }
+    function sleep() { lock(); sh("sleep 1.5; systemctl suspend"); }
     function logout() { Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.exit()" : "exit"); }
     function restart() { Quickshell.execDetached(["systemctl", "reboot"]); }
     function shutdown() { Quickshell.execDetached(["systemctl", "poweroff"]); }

@@ -18,6 +18,13 @@ ShellRoot {
   Launcher {}
   Osd {}
 
+  // hypridle asks for this one, when idle, before sleep and on SUPER + L
+  GlobalShortcut {
+    name: "lock"
+    description: "Lock the screen"
+    onPressed: Tools.lock()
+  }
+
   // bound to the key itself in ~/.config/hypr/custom/keybinds.lua
   GlobalShortcut {
     name: "capsLock"
