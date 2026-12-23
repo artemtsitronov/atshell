@@ -398,6 +398,18 @@ ShellRoot {
               }
             }
           }
+
+          ControlTiles {
+            id: control
+            anchors { top: parent.top; bottom: parent.bottom; right: parent.right }
+            width: window.panelWidth
+            reveal: scene.reveal
+            open: window.open
+            now: clock.date
+            cpu: stats.cpu
+            ram: stats.ram
+            bat: stats.bat
+          }
         }
       }
     }
