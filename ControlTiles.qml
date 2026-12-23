@@ -120,6 +120,16 @@ Item {
         width: ctl.width - 2 * ctl.pad
     }
 
+    // takes whatever height is left
+    LyricsTile {
+        reveal: ctl.reveal
+        order: 4
+        x: ctl.pad
+        y: musicTile.y + musicTile.height + ctl.gap * Math.min(1, musicTile.height / ctl.gap)
+        width: ctl.width - 2 * ctl.pad
+        height: Math.max(0, ctl.togglesY - ctl.gap - y)
+    }
+
     Tile {
         reveal: ctl.reveal
         order: 8
