@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Hyprland
 import QtQuick
 
 ShellRoot {
@@ -80,6 +81,74 @@ ShellRoot {
             bottomMargin: 6
           }
           radius: 6
+
+          PillContent {
+            Item {
+              id: spaces
+              readonly property int cell: 30
+              readonly property int current:
+                Math.max(0, Math.min(9, (Hyprland.focusedWorkspace?.id ?? 1) - 1))
+
+              anchors.centerIn: parent
+              width: cell
+              height: cell * 10
+
+              Column {
+                Repeater {
+                  model: 10
+
+                  Item {
+                    required property int index
+
+                    width: spaces.cell
+                    height: spaces.cell
+
+                    Rectangle {
+                      readonly property bool isHovered: mouse.containsMouse && mouse.hovered === index
+
+                      anchors.centerIn: parent
+                      width: isHovered ? 12 : 6
+                      height: width
+                      radius: width / 2
+                      color: index === spaces.current ? Theme.colors.primary
+                           : isHovered ? Theme.colors.fg
+                           : Theme.colors.outlineSoft
+
+                      Behavior on width { NumberAnimation { duration: 150 } }
+                    }
+                  }
+                }
+              }
+            }
+
+            MouseArea {
+              id: mouse
+              anchors.fill: parent
+              hoverEnabled: true
+
+              property int hovered: 0
+
+              function cellAt(py) {
+                return Math.floor((py - spaces.y) / spaces.cell)
+              }
+
+              function follow(py) {
+                const i = cellAt(py)
+                if (i >= 0 && i < 10) hovered = i
+              }
+
+              onEntered: follow(mouseY)
+              onPositionChanged: event => follow(event.y)
+
+              onClicked: event => {
+                const i = cellAt(event.y)
+                if (i < 0 || i >= 10) return
+                Hyprland.dispatch(Hyprland.usingLua
+                  ? `hl.dsp.focus({ workspace = ${i + 1} })`
+                  : `workspace ${i + 1}`)
+              }
+            }
+          }
         }
 
         Pill {
