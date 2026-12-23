@@ -27,6 +27,7 @@ Item {
     readonly property real brightnessY: height - pad - 72
     readonly property real volumeY: brightnessY - gap - 72
     readonly property real togglesY: volumeY - gap - 64
+    readonly property real calendarY: pad + 64 + gap
 
     PwObjectTracker {
         objects: [ctl.sink]
@@ -93,6 +94,18 @@ Item {
             Stat { width: (ctl.half - 16) / 3; label: "ram"; value: ctl.ram }
             Stat { width: (ctl.half - 16) / 3; label: "bat"; value: ctl.bat }
         }
+    }
+
+    CalendarTile {
+        id: calendar
+        reveal: ctl.reveal
+        order: 2
+        x: ctl.pad
+        y: ctl.calendarY
+        width: ctl.width - 2 * ctl.pad
+        // short screens keep the controls and drop the calendar
+        visible: shown > 0 && ctl.height > 980
+        now: ctl.now
     }
 
     Tile {
