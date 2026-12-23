@@ -19,7 +19,7 @@ Item {
     property int ram: 0
     property int bat: 0
 
-    // wifi or bluetooth, in place of the calendar and the music
+    // wifi, bluetooth or sound, in place of the calendar and the music
     property string page: ""
     property string lastPage: ""
     onPageChanged: if (page !== "") lastPage = page
@@ -169,7 +169,8 @@ Item {
             anchors.fill: parent
             active: ctl.turned > 0
             source: ctl.lastPage === "wifi" ? "WifiPage.qml"
-                  : ctl.lastPage === "bluetooth" ? "BluetoothPage.qml" : ""
+                  : ctl.lastPage === "bluetooth" ? "BluetoothPage.qml"
+                  : ctl.lastPage === "sound" ? "SoundPage.qml" : ""
 
             Connections {
                 target: pages.item
@@ -472,7 +473,7 @@ Item {
 
         Text {
             anchors.right: parent.right
-            anchors.rightMargin: 16
+            anchors.rightMargin: 40
             anchors.baseline: volumeLabel.baseline
             text: ctl.sink && ctl.sink.audio ? Math.round(ctl.sink.audio.volume * 100) + "%" : "--"
             color: Theme.colors.outlineSoft
@@ -490,6 +491,14 @@ Item {
             }
         }
 
+
+        Buttons {
+            anchors.right: parent.right
+            anchors.rightMargin: 6
+            anchors.verticalCenter: volumeLabel.verticalCenter
+            icons: ["chevron_right"]
+            onPressed: ctl.page = ctl.page === "sound" ? "" : "sound"
+        }
 
         MouseArea {
             x: 16
