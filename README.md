@@ -36,3 +36,7 @@ It installs the packages, fonts and wallr, copies the shell to `~/.config/quicks
 Take `require("atshell")` out of `~/.config/hypr/hyprland.lua` and delete `~/.config/quickshell/atshell`.
 
 Icons: [Material Symbols](https://github.com/google/material-design-icons) by Google, Apache License 2.0. Lyrics: [lrclib.net](https://lrclib.net).
+
+## License
+
+[MIT](LICENSE), except the icons, which keep their own license.
