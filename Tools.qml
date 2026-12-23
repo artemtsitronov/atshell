@@ -14,6 +14,7 @@ Singleton {
     readonly property bool recording: recorder.running && recorder.file !== ""
     readonly property var profile: PowerProfiles.profile
     signal closePanel()             // the screen has to be clear for this one
+    signal togglePanel()            // on the focused screenr
 
 
       function refresh() { nightStatus.running = true; }

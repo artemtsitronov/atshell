@@ -8,6 +8,13 @@ ShellRoot {
   Wallpaper {}
   SystemClock { id: clock; precision: SystemClock.Minutes }
 
+  // bound to SUPER + Space in ~/.config/hypr/custom/keybinds.lua
+  GlobalShortcut {
+    name: "controlCenter"
+    description: "Toggle the control center"
+    onPressed: Tools.togglePanel()
+  }
+
   component Pill: Rectangle {
     width: parent.width
     radius: 14
@@ -62,6 +69,10 @@ ShellRoot {
       Connections {
         target: Tools
         function onClosePanel() { window.open = false }
+        function onTogglePanel() {
+          closeTimer.stop()
+          window.open = !window.open && Hyprland.focusedMonitor?.name === window.modelData.name
+        }
       }
 
       IdleInhibitor {
@@ -386,6 +397,11 @@ ShellRoot {
                   Hyprland.dispatch(Hyprland.usingLua
                     ? `hl.dsp.focus({ workspace = ${i + 1} })`
                     : `workspace ${i + 1}`)
+                }
+
+                onDoubleClicked: {
+                  closeTimer.stop()
+                  window.open = true
                 }
               }
             }
