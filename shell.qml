@@ -61,8 +61,15 @@ ShellRoot {
         Pill {
           id: statsPill
           anchors { top: controlPillTop.bottom; topMargin: 6 }
-          height: 110
+          height: stats.implicitHeight + 20
           radius: 6
+
+          PillContent {
+            Stats {
+              id: stats
+              anchors.centerIn: parent
+            }
+          }
         }
 
         Pill {
