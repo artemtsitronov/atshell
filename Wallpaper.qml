@@ -18,11 +18,13 @@ Scope {
         # the first picture after a start does not always show up, so look
         for i in 1 2 3 4 5; do
           setsid -w timeout 5 wallr set --no-theme -e fade -d 300ms "$(jq -r .wallpaper "$1")" >/dev/null 2>&1 </dev/null
-          hyprctl layers | grep -q "namespace: wallr" && break
-          sleep 0.2
+          for j in 1 2 3 4 5 6 7 8 9 10; do
+            hyprctl layers | grep -q "namespace: wallr" && break 2
+            sleep 0.2
+          done
         done
       fi
-      pid=$(pgrep -u "$(id -u)" -of "^([^ ]*/)?wallr daemon") || exit 1
+      pid=$(pgrep -u "$(id -u)" -of "^([^ ]*/)?wallr[- ]daemon") || exit 1
       echo up
       exec tail --pid="$pid" -f /dev/null`, "sh", Quickshell.shellPath("colors.json")]
     stdout: SplitParser { onRead: root.wallr = true }
