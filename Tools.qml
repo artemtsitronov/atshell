@@ -16,6 +16,7 @@ Singleton {
     signal closePanel()             // the screen has to be clear for this one
     signal togglePanel()            // on the focused screenr
 
+    signal showPage(string name)    // opens the panel there
 
       function refresh() { nightStatus.running = true; }
 

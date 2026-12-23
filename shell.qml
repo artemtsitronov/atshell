@@ -60,6 +60,9 @@ ShellRoot {
       exclusiveZone: 42 + 8
       color: "transparent"
 
+      // only while there is something to type into
+      WlrLayershell.keyboardFocus: control.typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
       mask: Region {
         item: bar
         Region { item: popups }
@@ -69,6 +72,12 @@ ShellRoot {
       Connections {
         target: Tools
         function onClosePanel() { window.open = false }
+        function onShowPage(name) {
+          if (Hyprland.focusedMonitor?.name !== window.modelData.name) return
+          closeTimer.stop()
+          window.open = true
+          control.page = name
+        }
         function onTogglePanel() {
           closeTimer.stop()
           window.open = !window.open && Hyprland.focusedMonitor?.name === window.modelData.name
@@ -83,7 +92,7 @@ ShellRoot {
       Timer {
         id: closeTimer
         interval: 250
-        onTriggered: window.open = false
+        onTriggered: if (!control.typing) window.open = false
       }
 
       Frost {

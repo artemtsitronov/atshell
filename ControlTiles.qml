@@ -19,6 +19,15 @@ Item {
     property int ram: 0
     property int bat: 0
 
+    // wifi, in place of the calendar and the music
+    property string page: ""
+    property string lastPage: ""
+    onPageChanged: if (page !== "") lastPage = page
+    onRevealChanged: if (reveal === 0) page = ""
+    readonly property bool typing: open && (pages.item?.typing ?? false)
+    property real turned: page !== "" ? 1 : 0
+    Behavior on turned { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+
     readonly property bool wifiOn: Wifi.on
     property real brightness: 0.5
     property bool brightnessDragging: false
@@ -117,7 +126,8 @@ Item {
         y: ctl.calendarY
         width: ctl.width - 2 * ctl.pad
         // short screens keep the controls and drop the calendar
-        visible: shown > 0 && ctl.height > 980
+        visible: opacity > 0 && ctl.height > 980
+        opacity: shown * (1 - ctl.turned)
         now: ctl.now
     }
 
@@ -126,6 +136,8 @@ Item {
         reveal: ctl.reveal
         order: 3
         x: ctl.pad
+        visible: opacity > 0
+        opacity: shown * (1 - ctl.turned)
         y: ctl.height > 980 ? calendar.y + calendar.height + ctl.gap : ctl.calendarY
         width: ctl.width - 2 * ctl.pad
     }
@@ -135,9 +147,35 @@ Item {
         reveal: ctl.reveal
         order: 4
         x: ctl.pad
+        visible: opacity > 0
+        opacity: shown * (1 - ctl.turned)
         y: musicTile.y + musicTile.height + ctl.gap * Math.min(1, musicTile.height / ctl.gap)
         width: ctl.width - 2 * ctl.pad
         height: Math.max(0, ctl.switchesY - ctl.gap - y)
+    }
+
+    Tile {
+        reveal: ctl.reveal
+        order: 2
+        x: ctl.pad
+        y: ctl.calendarY
+        width: ctl.width - 2 * ctl.pad
+        height: ctl.switchesY - ctl.gap - y
+        visible: opacity > 0
+        opacity: shown * ctl.turned
+
+        Loader {
+            id: pages
+            anchors.fill: parent
+            active: ctl.turned > 0
+            source: ctl.lastPage === "wifi" ? "WifiPage.qml" : ""
+
+            Connections {
+                target: pages.item
+                ignoreUnknownSignals: true
+                function onBack() { ctl.page = ""; }
+            }
+        }
     }
 
     // switches
@@ -332,7 +370,7 @@ Item {
             x: 28 - width / 2
             anchors.verticalCenter: parent.verticalCenter
             name: ctl.wifiOn ? "wifi" : "wifi_off"
-            size: wifiClick.containsMouse ? 28 : 24
+            size: wifiClick.overSwitch ? 28 : 24
             Behavior on size { NumberAnimation { duration: 150 } }
             color: ctl.wifiOn ? Theme.colors.primaryText : Theme.colors.fg
         }
@@ -357,11 +395,10 @@ Item {
             }
         }
 
-        MouseArea {
+        SplitClick {
             id: wifiClick
-            anchors.fill: parent
-            hoverEnabled: true
-            onClicked: Wifi.toggle()
+            onSwitched: Wifi.toggle()
+            onOpened: ctl.page = ctl.page === "wifi" ? "" : "wifi"
         }
     }
 
