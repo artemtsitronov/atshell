@@ -21,7 +21,7 @@ ShellRoot {
         Rectangle {
           anchors.fill: parent
           radius: 14
-          color: "#141218"
+          color: Theme.colors.bg
         }
       }
     }
