@@ -1,0 +1,3 @@
+Material Symbols Rounded (filled) by Google, Apache License 2.0
+https://github.com/google/material-design-icons
+Changed: fill set to white so Icon.qml can tint them.
