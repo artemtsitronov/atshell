@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Widgets
 import QtQuick
 
 ShellRoot {
@@ -122,6 +123,9 @@ ShellRoot {
 
                   Item {
                     required property int index
+                    readonly property var ws: Hyprland.workspaces.values.find(w => w.id === index + 1)
+                    readonly property var win: ws?.toplevels.values[0] ?? null
+                    readonly property string appId: win?.wayland?.appId ?? ""
 
                     width: spaces.cell
                     height: spaces.cell
@@ -130,6 +134,7 @@ ShellRoot {
                       readonly property bool isHovered: mouse.containsMouse && mouse.hovered === index
 
                       anchors.centerIn: parent
+                      visible: appId === ""
                       width: isHovered ? 12 : 6
                       height: width
                       radius: width / 2
@@ -138,6 +143,23 @@ ShellRoot {
                            : Theme.colors.outlineSoft
 
                       Behavior on width { NumberAnimation { duration: 150 } }
+                    }
+
+                    ClippingRectangle {
+                      anchors.centerIn: parent
+                      width: 20
+                      height: 20
+                      radius: width / 2
+                      color: "transparent"
+                      visible: appId !== ""
+
+                      IconImage {
+                        anchors.fill: parent
+                        source: appId
+                          ? Quickshell.iconPath(DesktopEntries.heuristicLookup(appId)?.icon ?? appId,
+                                                "application-x-executable")
+                          : ""
+                      }
                     }
                   }
                 }
