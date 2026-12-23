@@ -55,7 +55,7 @@ ShellRoot {
       readonly property int notificationsWidth: 340   // 324 and 8 on both sides
 
       anchors { top: true; bottom: true; right: true }
-      implicitWidth: panelWidth + notificationsWidth + 8
+      implicitWidth: screen.width   // the frost covers everything, clicks still go through
       exclusionMode: ExclusionMode.Normal
       exclusiveZone: 42 + 8
       color: "transparent"
@@ -84,6 +84,13 @@ ShellRoot {
         id: closeTimer
         interval: 250
         onTriggered: window.open = false
+      }
+
+      Frost {
+        anchors.fill: parent
+        screen: window.modelData
+        open: window.open
+        solid: scene.width + 8
       }
 
       Item {
