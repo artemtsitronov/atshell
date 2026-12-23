@@ -8,6 +8,9 @@ Item {
 
     property real reveal: 0
     property bool open: false
+    onOpenChanged: {
+        Music.wanted = open;
+    }
 
     property var now: new Date()
     property int cpu: 0
@@ -106,6 +109,15 @@ Item {
         // short screens keep the controls and drop the calendar
         visible: shown > 0 && ctl.height > 980
         now: ctl.now
+    }
+
+    MusicTile {
+        id: musicTile
+        reveal: ctl.reveal
+        order: 3
+        x: ctl.pad
+        y: ctl.height > 980 ? calendar.y + calendar.height + ctl.gap : ctl.calendarY
+        width: ctl.width - 2 * ctl.pad
     }
 
     Tile {
