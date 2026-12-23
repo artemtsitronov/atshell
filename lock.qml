@@ -1,4 +1,4 @@
-//@ pragma ShellId mine-lock
+//@ pragma ShellId atshell-lock
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pam
