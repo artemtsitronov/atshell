@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+QS_DIR="${QS_DIR:-$HOME/.config/quickshell/atshell}"
+
+if [ $# -ne 1 ] || [ ! -f "$1" ]; then
+  echo "usage: setwall /path/to/image" >&2
+  exit 1
+fi
+if [ ! -f "$QS_DIR/shell.qml" ]; then
+  echo "no shell.qml in $QS_DIR (set QS_DIR to your quickshell config folder)" >&2
+  exit 1
+fi
+
+image="$(realpath "$1")"
+colors="$(matugen image "$image" --source-color-index 0 --json hex)"
+
+tmp="$(mktemp "$QS_DIR/colors.json.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+
+jq --arg wallpaper "$image" '
+  def c($name): (.colors[$name].dark // .colors.dark[$name] // .colors[$name].default)
+    | if type == "object" then .color else . end;   # newer matugen nests the hex
+  {
+    wallpaper: $wallpaper,
+    bg: c("surface"),
+    bgLow: c("surface_container_low"),
+    bgMid: c("surface_container"),
+    bgHigh: c("surface_container_high"),
+    fg: c("on_surface"),
+    fgMuted: c("on_surface_variant"),
+    primary: c("primary"),
+    primaryText: c("on_primary"),
+    primaryContainer: c("primary_container"),
+    primaryContainerText: c("on_primary_container"),
+    secondary: c("secondary"),
+    secondaryText: c("on_secondary"),
+    tertiary: c("tertiary"),
+    tertiaryText: c("on_tertiary"),
+    error: c("error"),
+    errorText: c("on_error"),
+    outline: c("outline"),
+    outlineSoft: c("outline_variant"),
+    shadow: c("shadow")
+  }' <<<"$colors" >"$tmp"
+
+chmod 644 "$tmp"
+
+# The wallpaper and the colours change together: wallr animates the picture and
+# the shell sees the new colors.json and fades to it. Nothing restarts.
+if [ "${SETWALL_START:-1}" = 1 ] && command -v wallr >/dev/null; then
+  setsid -f wallr set --no-theme \
+    --effect "${WALL_EFFECT:-grow}" --origin "${WALL_ORIGIN:-center}" \
+    --duration "${WALL_DURATION:-1200ms}" --easing ease_out \
+    "$image" >/dev/null 2>&1 </dev/null
+fi
+mv "$tmp" "$QS_DIR/colors.json"
+trap - EXIT
+echo "wallpaper and colours updated: $QS_DIR/colors.json"
+
+# only when it is not there yet
+[ "${SETWALL_START:-1}" = 1 ] || exit 0
+qs list --all 2>/dev/null | grep -qF "$QS_DIR/shell.qml" || qs -p "$QS_DIR/shell.qml" -d
