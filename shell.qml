@@ -93,6 +93,29 @@ ShellRoot {
               width: cell
               height: cell * 10
 
+              // active workspace
+              HoverBlob {
+                width: spaces.cell
+                height: parent.height
+                cell: spaces.cell
+                index: spaces.current
+                color: Theme.colors.primary
+                strength: 1
+                shown: true
+                tailSpeed: 10
+              }
+
+              // hover
+              HoverBlob {
+                width: spaces.cell
+                height: parent.height
+                cell: spaces.cell
+                index: mouse.hovered
+                color: Theme.colors.primary
+                shown: mouse.containsMouse
+                tailSpeed: 12
+              }
+
               Column {
                 Repeater {
                   model: 10
@@ -110,7 +133,7 @@ ShellRoot {
                       width: isHovered ? 12 : 6
                       height: width
                       radius: width / 2
-                      color: index === spaces.current ? Theme.colors.primary
+                      color: index === spaces.current ? Theme.colors.primaryText
                            : isHovered ? Theme.colors.fg
                            : Theme.colors.outlineSoft
 
