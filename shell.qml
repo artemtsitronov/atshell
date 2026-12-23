@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import QtQuick
 
 ShellRoot {
+  Wallpaper {}
   SystemClock { id: clock; precision: SystemClock.Minutes }
 
   component Pill: Rectangle {

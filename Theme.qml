@@ -6,6 +6,7 @@ import QtQuick
 Singleton {
   readonly property alias colors: adapter
   readonly property string fontFamily: "JetBrainsMono Nerd Font"
+  readonly property string wallpaper: adapter.wallpaper ? "file://" + adapter.wallpaper : ""
 
   FileView {
     path: Qt.resolvedUrl("colors.json")
@@ -14,6 +15,7 @@ Singleton {
 
     JsonAdapter {
       id: adapter
+      property string wallpaper: ""
       property color bg: "#141218"
       property color bgLow: "#1d1b20"
       property color bgMid: "#211f26"
