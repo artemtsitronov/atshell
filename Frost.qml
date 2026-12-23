@@ -18,6 +18,7 @@ Item {
     property real strength: 26      // blur at the right edge
     property real tint: 0        // how much of the background colour is in the glass
 
+    property bool live: true        // follow the windows, or keep a still
     property bool ready: false      // the windows below have been copied
     property int rounding: 0        // hyprland's window corners
     property real amount: open && ready && !settle.running ? 1 : 0
@@ -134,7 +135,7 @@ Item {
                         ScreencopyView {
                             anchors.fill: parent
                             captureSource: modelData.wayland
-                            live: true
+                            live: frost.live
                         }
                     }
                 }

@@ -15,6 +15,8 @@ ShellRoot {
     onPressed: Tools.togglePanel()
   }
 
+  Launcher {}
+
   component Pill: Rectangle {
     width: parent.width
     radius: 14

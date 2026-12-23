@@ -17,6 +17,7 @@ Singleton {
     signal togglePanel()            // on the focused screenr
 
     signal showPage(string name)    // opens the panel there
+    signal search(string text)      // opens the launcher with this in it
 
       function refresh() { nightStatus.running = true; }
 
@@ -71,7 +72,8 @@ Singleton {
     }
 
     function clipboard() {
-        onScreen("cliphist list | fuzzel --match-mode fzf --dmenu | cliphist decode | wl-copy");
+        closePanel();
+        search(";");
     }
 
     function shuffleWallpaper() {
