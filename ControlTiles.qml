@@ -19,7 +19,7 @@ Item {
     property int ram: 0
     property int bat: 0
 
-    // wifi, in place of the calendar and the music
+    // wifi or bluetooth, in place of the calendar and the music
     property string page: ""
     property string lastPage: ""
     onPageChanged: if (page !== "") lastPage = page
@@ -168,7 +168,8 @@ Item {
             id: pages
             anchors.fill: parent
             active: ctl.turned > 0
-            source: ctl.lastPage === "wifi" ? "WifiPage.qml" : ""
+            source: ctl.lastPage === "wifi" ? "WifiPage.qml"
+                  : ctl.lastPage === "bluetooth" ? "BluetoothPage.qml" : ""
 
             Connections {
                 target: pages.item
@@ -415,7 +416,7 @@ Item {
             x: 28 - width / 2
             anchors.verticalCenter: parent.verticalCenter
             name: ctl.bluetoothOn ? "bluetooth" : "bluetooth_disabled"
-            size: bluetoothClick.containsMouse ? 28 : 24
+            size: bluetoothClick.overSwitch ? 28 : 24
             Behavior on size { NumberAnimation { duration: 150 } }
             color: ctl.bluetoothOn ? Theme.colors.primaryText : Theme.colors.fg
         }
@@ -439,11 +440,10 @@ Item {
             }
         }
 
-        MouseArea {
+        SplitClick {
             id: bluetoothClick
-            anchors.fill: parent
-            hoverEnabled: true
-            onClicked: if (Blue.adapter) Blue.adapter.enabled = !Blue.on
+            onSwitched: if (Blue.adapter) Blue.adapter.enabled = !Blue.on
+            onOpened: ctl.page = ctl.page === "bluetooth" ? "" : "bluetooth"
         }
     }
 
