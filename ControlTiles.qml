@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
 
 Item {
     id: ctl
@@ -10,6 +11,7 @@ Item {
     property bool open: false
     onOpenChanged: {
         Music.wanted = open;
+        if (open) Tools.refresh();
     }
 
     property var now: new Date()
@@ -22,7 +24,9 @@ Item {
     property bool brightnessDragging: false
 
     readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var source: Pipewire.defaultAudioSource
     readonly property bool volumeMuted: sink?.audio?.muted ?? false
+    readonly property bool micMuted: source?.audio?.muted ?? false
     readonly property bool bluetoothOn: Blue.on
     readonly property int pad: 8
     readonly property int gap: 8
@@ -30,10 +34,16 @@ Item {
     readonly property real brightnessY: height - pad - 72
     readonly property real volumeY: brightnessY - gap - 72
     readonly property real togglesY: volumeY - gap - 64
+    readonly property real sessionY: togglesY - gap - 64
+    readonly property real commandsY: sessionY - gap - 64
+    readonly property real switchesY: commandsY - gap - 64
+    readonly property real fifth: (width - 2 * pad - 4 * gap) / 5
     readonly property real calendarY: pad + 64 + gap
 
+    function slot(index) { return pad + index * (fifth + gap); }
+
     PwObjectTracker {
-        objects: [ctl.sink]
+        objects: [ctl.sink, ctl.source]
     }
 
     Process {
@@ -127,7 +137,186 @@ Item {
         x: ctl.pad
         y: musicTile.y + musicTile.height + ctl.gap * Math.min(1, musicTile.height / ctl.gap)
         width: ctl.width - 2 * ctl.pad
-        height: Math.max(0, ctl.togglesY - ctl.gap - y)
+        height: Math.max(0, ctl.switchesY - ctl.gap - y)
+    }
+
+    // switches
+    ActionTile {
+        reveal: ctl.reveal
+        order: 5
+        x: ctl.slot(0)
+        y: ctl.switchesY
+        width: ctl.fifth
+        icon: Notifs.muted ? "notifications_off" : "notifications"
+        label: "silent"
+        active: Notifs.muted
+        onTriggered: Notifs.muted = !Notifs.muted
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 5
+        x: ctl.slot(1)
+        y: ctl.switchesY
+        width: ctl.fifth
+        icon: ctl.micMuted ? "mic_off" : "mic"
+        label: ctl.micMuted ? "muted" : "mic"
+        active: ctl.micMuted
+        onTriggered: if (ctl.source?.audio) ctl.source.audio.muted = !ctl.micMuted
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 5
+        x: ctl.slot(2)
+        y: ctl.switchesY
+        width: ctl.fifth
+        icon: "nightlight"
+        label: "night"
+        active: Tools.night
+        onTriggered: Tools.toggleNight()
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 5
+        x: ctl.slot(3)
+        y: ctl.switchesY
+        width: ctl.fifth
+        icon: "coffee"
+        label: "awake"
+        active: Tools.awake
+        onTriggered: Tools.awake = !Tools.awake
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 5
+        x: ctl.slot(4)
+        y: ctl.switchesY
+        width: ctl.fifth
+        icon: Tools.profile === PowerProfile.PowerSaver ? "energy_savings_leaf"
+            : Tools.profile === PowerProfile.Performance ? "bolt" : "balance"
+        label: Tools.profile === PowerProfile.PowerSaver ? "saver"
+            : Tools.profile === PowerProfile.Performance ? "fast" : "balanced"
+        active: Tools.profile !== PowerProfile.Balanced
+        onTriggered: Tools.cycleProfile()
+    }
+
+    // commands, right click takes the whole screen
+    ActionTile {
+        reveal: ctl.reveal
+        order: 6
+        x: ctl.slot(0)
+        y: ctl.commandsY
+        width: ctl.fifth
+        icon: "screenshot_region"
+        label: "shot"
+        onTriggered: button => Tools.screenshot(button === Qt.RightButton)
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 6
+        x: ctl.slot(1)
+        y: ctl.commandsY
+        width: ctl.fifth
+        icon: Tools.recording ? "stop_circle" : "videocam"
+        label: Tools.recording ? "stop" : "record"
+        active: Tools.recording
+        onTriggered: button => Tools.record(button === Qt.RightButton)
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 6
+        x: ctl.slot(2)
+        y: ctl.commandsY
+        width: ctl.fifth
+        icon: "colorize"
+        label: "color"
+        onTriggered: Tools.pickColor()
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 6
+        x: ctl.slot(3)
+        y: ctl.commandsY
+        width: ctl.fifth
+        icon: "content_paste"
+        label: "clips"
+        onTriggered: Tools.clipboard()
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 6
+        x: ctl.slot(4)
+        y: ctl.commandsY
+        width: ctl.fifth
+        icon: "wallpaper"
+        label: "shuffle"
+        onTriggered: Tools.shuffleWallpaper()
+    }
+
+    // session
+    ActionTile {
+        reveal: ctl.reveal
+        order: 7
+        x: ctl.slot(0)
+        y: ctl.sessionY
+        width: ctl.fifth
+        icon: "lock"
+        label: "lock"
+        onTriggered: Tools.lock()
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 7
+        x: ctl.slot(1)
+        y: ctl.sessionY
+        width: ctl.fifth
+        icon: "bedtime"
+        label: "sleep"
+        onTriggered: Tools.sleep()
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 7
+        x: ctl.slot(2)
+        y: ctl.sessionY
+        width: ctl.fifth
+        icon: "logout"
+        label: "log out"
+        confirm: true
+        onTriggered: Tools.logout()
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 7
+        x: ctl.slot(3)
+        y: ctl.sessionY
+        width: ctl.fifth
+        icon: "restart_alt"
+        label: "restart"
+        confirm: true
+        onTriggered: Tools.restart()
+    }
+
+    ActionTile {
+        reveal: ctl.reveal
+        order: 7
+        x: ctl.slot(4)
+        y: ctl.sessionY
+        width: ctl.fifth
+        icon: "power_settings_new"
+        label: "off"
+        confirm: true
+        onTriggered: Tools.shutdown()
     }
 
     Tile {

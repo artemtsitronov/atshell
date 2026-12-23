@@ -59,6 +59,16 @@ ShellRoot {
         Region { item: backdrop }
       }
 
+      Connections {
+        target: Tools
+        function onClosePanel() { window.open = false }
+      }
+
+      IdleInhibitor {
+        window: window
+        enabled: Tools.awake
+      }
+
       Timer {
         id: closeTimer
         interval: 250
@@ -229,7 +239,8 @@ ShellRoot {
                     width: 7
                     height: 7
                     radius: 2
-                    color: window.open ? Theme.colors.primary : Theme.colors.outlineSoft
+                    color: Tools.recording ? Theme.colors.error
+                         : window.open ? Theme.colors.primary : Theme.colors.outlineSoft
                   }
                 }
               }
@@ -441,7 +452,8 @@ ShellRoot {
                     width: 7
                     height: 7
                     radius: 2
-                    color: window.open ? Theme.colors.primary : Theme.colors.outlineSoft
+                    color: Tools.recording ? Theme.colors.error
+                         : window.open ? Theme.colors.primary : Theme.colors.outlineSoft
                   }
                 }
               }
