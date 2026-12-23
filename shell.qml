@@ -45,15 +45,17 @@ ShellRoot {
 
       property bool open: false
       readonly property int panelWidth: 372
+      readonly property int notificationsWidth: 340   // 324 and 8 on both sides
 
       anchors { top: true; bottom: true; right: true }
-      implicitWidth: panelWidth + 8
+      implicitWidth: panelWidth + notificationsWidth + 8
       exclusionMode: ExclusionMode.Normal
       exclusiveZone: 42 + 8
       color: "transparent"
 
       mask: Region {
         item: bar
+        Region { item: popups }
         Region { item: backdrop }
       }
 
@@ -66,7 +68,7 @@ ShellRoot {
       Item {
         id: scene
         anchors { top: parent.top; bottom: parent.bottom; right: parent.right; margins: 8 }
-        width: window.panelWidth
+        width: window.panelWidth + window.notificationsWidth
 
         HoverHandler {
           onHoveredChanged: {
@@ -126,11 +128,58 @@ ShellRoot {
           }
         ]
 
+        // Notifications, beside the bar while the panel is closed.
+        ListView {
+          id: popups
+          readonly property bool here: Hyprland.focusedMonitor?.name === window.modelData.name
+
+          anchors { top: parent.top; right: parent.right; rightMargin: 42 + 6 }
+          width: window.notificationsWidth - 16
+          height: visible ? contentHeight : 0
+          visible: here && scene.pillFade > 0
+          opacity: scene.pillFade
+          interactive: false
+          spacing: 6
+          model: ScriptModel { values: Notifs.popups }
+
+          delegate: Notice {
+            width: ListView.view.width
+            radius: 14
+            onHoveredChanged: if (!hovered) Notifs.hold(modelData)
+            Timer {
+              interval: 1000; repeat: true
+              running: parent.hovered
+              triggeredOnStart: true
+              onTriggered: Notifs.hold(modelData)
+            }
+          }
+
+          add: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 180; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "x"; from: 42; to: 0; duration: 460; easing.type: Easing.OutQuint }
+          }
+          remove: Transition {
+            NumberAnimation { property: "opacity"; to: 0; duration: 140; easing.type: Easing.OutCubic }
+          }
+          displaced: Transition {
+            NumberAnimation { properties: "x,y"; duration: 260; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; to: 1; duration: 180 }
+          }
+        }
+
         // Keeps the panel open while the mouse is anywhere in here.
         Item {
           id: backdrop
           anchors { top: parent.top; bottom: parent.bottom; right: parent.right }
           width: scene.expand > 0 ? 42 + (scene.width - 42) * scene.expand : 0
+        }
+
+        NotificationsColumn {
+          x: 8
+          y: 8
+          width: window.notificationsWidth - 16
+          height: parent.height - 16
+          reveal: scene.reveal
         }
 
         // The pills grow with this item, so together they become the panel.
